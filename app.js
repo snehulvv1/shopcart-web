@@ -5,9 +5,10 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
 var userRouter = require('./routes/user');
-var adminsRouter = require('./routes/admin');
+var adminRouter = require('./routes/admin');
 
 var app = express();
+var fileupload = require('express-fileupload')
 var hbs = require('express-handlebars');
 app.engine('hbs', hbs.engine({ extname: 'hbs', defaultLayout: 'layout', layoutsDir: __dirname + '/views/layouts/',partialsDir:__dirname + '/views/partials/' }));
 
@@ -23,9 +24,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
-
+app.use(fileupload())
+var db = require('./config/connection')
+db.connect((err)=>{
+  if(err) console.log("error is occuring")
+    else console.log("database connecte to port 27017")
+})
 app.use('/', userRouter);
-app.use('/admin', adminRouter);
+app.use('/admin',adminRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

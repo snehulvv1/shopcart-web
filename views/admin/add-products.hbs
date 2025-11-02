@@ -1,0 +1,32 @@
+<section>
+    <div class="container mt-5">
+        <h2>Add Product</h2>
+        <form action="/admin/add-products" method="POST" enctype="multipart/form-data">
+
+            <div class="mb-3">
+                <label for="productName" class="form-label">Product Name</label>
+                <input type="text" class="form-control" id="productName" name="name" placeholder="Enter product name"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Category</label>
+                <input type="text" class="form-control" id="category" name="category" placeholder="Enter category"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3"
+                    placeholder="Enter product description" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="image" class="form-label">Product Image</label>
+                <input class="form-control" type="file" id="image" name="image" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="btn btn-success">Add Product</button>
+        </form>
+    </div>
+</section>
