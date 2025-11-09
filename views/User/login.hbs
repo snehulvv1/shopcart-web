@@ -2,7 +2,11 @@
     <div class="col-md-6 m-auto">
         <div class="container mt-5 pl-5">
             <h2 class="text-center">Login</h2>
-            <form >
+  <form action="/login" method="post" >
+  {{#if loginErr}}
+  <p class="text-danger">invalid mail or password</p>
+
+  {{/if}}
   <div class="mb-3">
     <label for="exampleInputEmail1" class="form-label">Email address</label>
     <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp">

@@ -29,5 +29,19 @@ router.post('/add-products', (req, res) => {
     });
   });
 });
+router.get('/delete-products/:id',(req,res)=>{
+  let proid=req.params.id
 
+  producthelper.deleteProduct(proid).then((response)=>{
+    res.redirect('/admin/')
+  })
+  
+
+})
+router.get('/edit-products/:id',async(req,res)=>{
+  const product = await producthelper.getProductDetails(req.params.id)
+    res.render('admin/edit-product',{product})
+  
+  
+})
 module.exports = router;

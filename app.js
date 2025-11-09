@@ -8,6 +8,7 @@ var userRouter = require('./routes/user');
 var adminRouter = require('./routes/admin');
 
 var app = express();
+var session = require('express-session')
 var fileupload = require('express-fileupload')
 var hbs = require('express-handlebars');
 app.engine('hbs', hbs.engine({ extname: 'hbs', defaultLayout: 'layout', layoutsDir: __dirname + '/views/layouts/',partialsDir:__dirname + '/views/partials/' }));
@@ -25,6 +26,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(fileupload())
+app.use(session({secret:"key",cookie:{maxAge:600000}}))
 var db = require('./config/connection')
 db.connect((err)=>{
   if(err) console.log("error is occuring")
