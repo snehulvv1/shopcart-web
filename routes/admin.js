@@ -44,4 +44,14 @@ router.get('/edit-products/:id',async(req,res)=>{
   
   
 })
+router.post('/edit-products/:id',(req,res)=>{
+  producthelper.updateProduct(req.params.id,req.body).then(()=>{
+    res.redirect('/admin')
+    if(req.files.image){
+      let image = req.files.image
+      image.mv('./public/product-images/' + req.params.id + '.jpg')
+    }
+  })
+
+})
 module.exports = router;

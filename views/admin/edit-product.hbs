@@ -1,7 +1,7 @@
 <section>
     <div class="container mt-5">
         <h2>Edit Products</h2>
-        <form action="/admin/add-products" method="POST" enctype="multipart/form-data">
+        <form action="/admin/edit-products/{{product._id}}" method="POST" enctype="multipart/form-data">
 
             <div class="mb-3">
                 <label for="productName" class="form-label">Product Name</label>
@@ -18,16 +18,23 @@
             <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
                 <input class="form-control" id="description" name="description"  rows="3"
-                    placeholder="Enter product description" value="{{product.description}}" required></input>
+                    placeholder="Enter product description"
+                     value="{{product.description}}" required></input>
             </div>
 
             <div class="mb-3">
                 <label for="image" class="form-label">Product Image</label>
-                <img src="/product-images/{{product._id}}.jpg" alt="" style="width: 100px; height:auto">
-                <input class="form-control" type="file" id="image" name="image" accept="image/*" required>
+                <img src="/product-images/{{product._id}}.jpg" alt="" style="width: 100px; height:auto" id="imageView" class="p-2">
+                <input class="form-control" type="file" id="image" name="image" accept="image/*" onchange="viewImage(event)" required>
             </div>
 
             <button type="submit" class="btn btn-success">Add Product</button>
         </form>
     </div>
 </section>
+
+<script>
+    function viewImage(event){
+        document.getElementById('imageView').src = URL.createObjectURL(event.target.files[0])
+    }
+</script>

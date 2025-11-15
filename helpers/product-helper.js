@@ -37,5 +37,20 @@ module.exports = {
                 resolve(response)
             })
         })
+    },
+    updateProduct:(proId,proDetails)=>{
+        return new Promise((resolve,reject)=>{
+            db.get().collection(collection.PRODUCT_COLLECTION)
+            .updateOne({_id:new objectId(proId)},{
+                $set:{
+                    name:proDetails.name,
+                    category:proDetails.category,
+                    description:proDetails.description
+
+                }
+            }).then((response)=>{
+                resolve()
+            })
+        })
     }
 }

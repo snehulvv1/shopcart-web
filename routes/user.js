@@ -56,8 +56,16 @@ router.get('/logout', (req, res) => {
   res.redirect('/login')
 
 })
-router.get('/cart',verifyUser,(req,res)=>{
+router.get('/cart',verifyUser,async(req,res)=>{
+  let cart = await userhelpers.getCartProducts(req.session.user._id)
+  console.log(cart)
+  let product = cart[0]?.cartItems || []
 
-  res.render('User/cart')
+  res.render('User/cart',{product,user:req.session.user})
+})
+router.get('/add-to-cart/:id',verifyUser,(req,res)=>{
+  userhelpers.addToCart(req.params.id,req.session.user._id).then(()=>{
+    res.redirect('/')
+  })
 })
 module.exports = router;
