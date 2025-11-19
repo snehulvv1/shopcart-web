@@ -12,10 +12,12 @@
         <tbody>
             {{#each product}}
             <tr>
+                {{#each this.product}}
                 <td><img style="width: 70px; height: 70px;" src="/product-images/{{this._id}}.jpg" alt=""></td>
                 <td>{{this.name}}</td>
+                {{/each}}
                 <td>
-                    <button class="cart-item-count mr-3 bg-info" >-</button> 1 <button class="cart-item-count ml-3 bg-info">+</button>
+                    <button class="cart-item-count mr-3 bg-info" >-</button> {{this.quantity}} <button class="cart-item-count ml-3 bg-info">+</button>
                 </td>
                 <td>
                     <a href="" class="btn btn-danger">Remove</a>

@@ -38,20 +38,38 @@ module.exports = {
     },
     addToCart: (proId, userId) => {
         return new Promise(async (resolve, reject) => {
+            let proObj = {
+                item:new objectId(proId),
+                quantity:1
+            }
             let userCart = await db.get().collection(collection.CART_COLLECTION).findOne({ user: new objectId(userId) })
             if (userCart) {
+                let proExist = userCart.products.findIndex(product=>product.item==proId)
+                if(proExist !=-1){
+                    db.get().collection(collection.CART_COLLECTION)
+                    .updateOne({'products.item':new objectId(proId),user:new objectId(userId)},
+                    {
+                        $inc:{'products.$.quantity':1}
+                    }
+
+                    ).then(()=>{
+                        resolve()
+                    })
+
+                }else{
                 db.get().collection(collection.CART_COLLECTION)
                     .updateOne(
-                        { user: new objectId(userId) }, // Filter
-                        { $push: { products: new objectId(proId) } } // Update operation
+                        { user: new objectId(userId) }, 
+                        { $push: { products: proObj } }
                     ).then((response) => {
                         resolve();
                     });
+                }
 
             } else {
                 let cartObj = {
                     user: new objectId(userId),
-                    products: [new objectId(proId)]
+                    products: [proObj]
                 }
                 db.get().collection(collection.CART_COLLECTION).insertOne(cartObj)
                     .then((response) => {
@@ -69,26 +87,38 @@ module.exports = {
                     $match: { user: new objectId(userId) }
                 },
                 {
+                    $unwind:'$products'
+                },
+                {
+                    $project:{
+                        item:'$products.item',
+                        quantity:'$products.quantity'
+                    }
+                },
+                {
                     $lookup:{
                         from:collection.PRODUCT_COLLECTION,
-                        let:{proList:'$products'},
-                        pipeline:[
-                            {
-                                $match:{
-                                    $expr:{
-                                        $in:['$_id','$$proList']
-                                    }
-                                }
-                            }
-                        ],
-                        as:'cartItems'
+                        localField:'item',
+                        foreignField:'_id',
+                        as:'product'
                     }
-                }
-
-
+                },
+            
 
             ]).toArray()
+            
             resolve(cartItems)
         })
-    }
+    },
+    getCartItemsCount:(userId)=>{
+        return new Promise(async(resolve,reject)=>{
+            let count = 0;
+            let cart = await db.get().collection(collection.CART_COLLECTION).findOne({user:new objectId(userId)})
+            if(cart){
+                count = cart.products.length
+            }
+            resolve(count)
+        })
+    },
+
 } 

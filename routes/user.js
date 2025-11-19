@@ -10,12 +10,18 @@ let verifyUser=(req,res,next)=>{
   }
 }
 /* GET home page. */
-router.get('/', function (req, res, next) {
+router.get('/', async function (req, res, next) {
   let user = req.session.user
   console.log(user)
+  let cartItemsCount=null
+  if(req.session.user){
+    cartItemsCount = await userhelpers.getCartItemsCount(req.session.user._id)
+
+  }
+   
 
   producthelper.getallProducts().then((products) => {
-    res.render('user/view-products', { products, user });
+    res.render('user/view-products', { products, user,cartItemsCount });
   });
 });
 router.get('/login', (req, res) => {
@@ -59,13 +65,15 @@ router.get('/logout', (req, res) => {
 router.get('/cart',verifyUser,async(req,res)=>{
   let cart = await userhelpers.getCartProducts(req.session.user._id)
   console.log(cart)
-  let product = cart[0]?.cartItems || []
+  let product = cart
 
   res.render('User/cart',{product,user:req.session.user})
 })
 router.get('/add-to-cart/:id',verifyUser,(req,res)=>{
+  console.log("api call")
+
   userhelpers.addToCart(req.params.id,req.session.user._id).then(()=>{
-    res.redirect('/')
+     res.json({status:true})
   })
 })
 module.exports = router;
