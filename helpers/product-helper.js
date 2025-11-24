@@ -45,6 +45,7 @@ module.exports = {
                 $set:{
                     name:proDetails.name,
                     category:proDetails.category,
+                    price:proDetails.price,
                     description:proDetails.description
 
                 }
