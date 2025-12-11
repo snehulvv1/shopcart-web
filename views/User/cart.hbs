@@ -1,83 +1,129 @@
-<section>
-   <div class="container">
-    <table class="table mt-5">
-        <thead>
-            <tr>
-                <th scope="col">Item</th>
-                <th scope="col">Title</th>
-                <th scope="col">Price</th>
-                <th scope="col">Quantity</th>
+<section class="py-5">
+  <div class="container">
 
-            </tr>
+    <h2 class="mb-4 fw-bold">Your Shopping Cart</h2>
+
+    <div class="table-responsive shadow-sm rounded">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Item</th>
+            <th>Title</th>
+            <th>Price</th>
+            <th style="width: 170px;">Quantity</th>
+            <th>Action</th>
+          </tr>
         </thead>
-        <tbody>
-            {{#each product}}
-            <tr>
-                
-                <td><img style="width: 70px; height: 70px;" src="/product-images/{{this.product._id}}.jpg" alt=""></td>
-                <td>{{this.product.name}}</td>
-                <td>₹{{this.product.price}}</td>
 
-                
-                <td>
-                    <button class="cart-item-count mr-3 bg-info" onclick="changeQuantity('{{this._id}}','{{this.product._id}}',-1)" >-</button>
-                     <span id="{{this.product._id}}">{{this.quantity}}</span> 
-                     <button class="cart-item-count ml-3 bg-info" onclick="changeQuantity('{{this._id}}','{{this.product._id}}',1)" >+</button>
-                </td>
-                <td>
-                    <a href="" class="btn btn-danger" onclick="removeCartProd('{{this._id}}','{{this.product._id}}')">Remove</a>
-                </td>
-            </tr>
-            {{/each}}
+        <tbody>
+          {{#each product}}
+          <tr class="border-bottom">
+
+            <!-- IMAGE -->
+            <td>
+              <img src="/product-images/{{this.product._id}}.jpg" 
+                   class="rounded"
+                   style="width: 75px; height: 75px; object-fit: cover;">
+            </td>
+
+            <!-- NAME -->
+            <td class="fw-semibold fs-6">
+              {{this.product.name}}
+            </td>
+
+            <!-- PRICE -->
+            <td class="fw-bold text-primary">
+              ₹{{this.product.price}}
+            </td>
+
+            <!-- QUANTITY -->
+            <td>
+              <div class="d-flex align-items-center">
+                <button class="btn btn-outline-secondary btn-sm" 
+                        onclick="changeQuantity('{{this._id}}','{{this.product._id}}',-1)">
+                  -
+                </button>
+
+                <span id="{{this.product._id}}" class="mx-3 fw-semibold">
+                  {{this.quantity}}
+                </span>
+
+                <button class="btn btn-outline-secondary btn-sm" 
+                        onclick="changeQuantity('{{this._id}}','{{this.product._id}}',1)">
+                  +
+                </button>
+              </div>
+            </td>
+
+            <!-- REMOVE -->
+            <td>
+              <button class="btn btn-danger btn-sm"
+                      onclick="removeCartProd('{{this._id}}','{{this.product._id}}')">
+                Remove
+              </button>
+            </td>
+
+          </tr>
+          {{/each}}
         </tbody>
-    </table>
-    <hr>
-    <div class="float-end me-5">
-        <h3 class="float-start me-5" >Total:Rs.100000</h3>
-        <a href="/place-order" class="btn btn-success " style="width: 100%;">Place Order</a>
+      </table>
     </div>
-   </div>
+
+    <!-- TOTAL & PLACE ORDER -->
+    <div class="d-flex justify-content-end mt-4">
+      <div class="text-end">
+        <h4 class="fw-bold">
+          Total: ₹ <span id="total">{{totalAmount}}</span>
+        </h4>
+
+        <a href="/place-order" 
+           class="btn btn-success btn-lg mt-2 px-4 shadow-sm">
+          Place Order
+        </a>
+      </div>
+    </div>
+
+  </div>
 </section>
 
 <script>
- function changeQuantity(cartId,proId,count){
+function changeQuantity(cartId,proId,count){
     let quantity = parseInt(document.getElementById(proId).innerHTML)
     count = parseInt(count)
+
     $.ajax({
         url:'/change-product-quantity',
+        method:'post',
         data:{
             cart:cartId,
             product:proId,
             count:count,
-            quantity : quantity
-
+            quantity: quantity
         },
-        method:'post',
         success:(response)=>{
             if(response.removeProduct){
-                alert("product is removed from cart")
+                alert("Product removed from cart")
                 location.reload()
-            }else{
-                document.getElementById(proId).innerHTML = quantity+count
+            } else {
+                location.reload()
             }
         }
     })
- }
+}
 
- function removeCartProd(cartId,proId){
+function removeCartProd(cartId,proId){
     $.ajax({
         url:'/removecartproduct',
+        method:'post',
         data:{
             cart:cartId,
             product:proId
         },
-        method:'post',
         success:(response)=>{
             if(response.removeproduct){
                 location.reload();
             }
-
         }
     })
- }
+}
 </script>

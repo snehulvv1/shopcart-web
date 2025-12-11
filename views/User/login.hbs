@@ -1,25 +1,58 @@
-<div class="row">
-    <div class="col-md-6 m-auto">
-        <div class="container mt-5 pl-5">
-            <h2 class="text-center">Login</h2>
-  <form action="/login" method="post" >
-  {{#if loginErr}}
-  <p class="text-danger">invalid mail or password</p>
+<div class="d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="col-md-4">
 
-  {{/if}}
-  <div class="mb-3">
-    <label for="exampleInputEmail1" class="form-label">Email address</label>
-    <input type="email" class="form-control" name="email" id="exampleInputEmail1" aria-describedby="emailHelp">
-    
-  </div>
-  <div class="mb-3">
-    <label for="exampleInputPassword1" class="form-label">Password</label>
-    <input type="password" class="form-control" name="password" id="exampleInputPassword1">
-  </div>
-  <a class="text-decoration-none" href="/signup">Create new account ?</a>
-  
-  <button type="submit" class="btn btn-primary float-end">Submit</button>
-</form>
+        <div class="card shadow-lg border-0 p-4">
+            <h3 class="text-center mb-3 fw-bold">Welcome Back</h3>
+            <p class="text-center text-muted mb-4">Login to continue</p>
+
+            <form action="/login" method="post">
+
+                {{#if loginErr}}
+                <div class="alert alert-danger py-2">
+                    Invalid email or password
+                </div>
+                {{/if}}
+
+                <!-- EMAIL -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input 
+                        type="email" 
+                        class="form-control form-control-lg" 
+                        name="email" 
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input 
+                        type="password" 
+                        class="form-control form-control-lg"  
+                        name="password" 
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <!-- SIGNUP LINK -->
+                <div class="mt-2">
+                    <a href="/signup" class="text-decoration-none">
+                        Create a new account?
+                    </a>
+                </div>
+
+                <!-- BUTTON -->
+                <button 
+                    type="submit" 
+                    class="btn btn-primary btn-lg w-100 mt-3 shadow-sm">
+                    Login
+                </button>
+
+            </form>
         </div>
+
     </div>
 </div>

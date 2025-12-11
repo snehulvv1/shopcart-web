@@ -1,48 +1,106 @@
-<section>
-    <div class="container mt-5">
-        <h2>Edit Products</h2>
-        <form action="/admin/edit-products/{{product._id}}" method="POST" enctype="multipart/form-data">
+<section class="py-5 bg-light">
+    <div class="container">
 
-            <div class="mb-3">
-                <label for="productName" class="form-label">Product Name</label>
-                <input type="text" class="form-control" id="productName" name="name" placeholder="Enter product name"
-                    value="{{product.name}}" required>
+        <!-- Page Title -->
+        <div class="mb-4 text-center">
+            <h2 class="fw-bold">Edit Product</h2>
+            <p class="text-muted">Update product details and save changes.</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+
+                <div class="card shadow-lg border-0 rounded-3">
+                    <div class="card-header bg-primary text-white text-center py-3">
+                        <h4 class="mb-0">{{product.name}}</h4>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form action="/admin/edit-products/{{product._id}}" method="POST" enctype="multipart/form-data">
+
+                            <!-- Product Name -->
+                            <div class="mb-3">
+                                <label for="productName" class="form-label fw-semibold">Product Name</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="productName" 
+                                       name="name"
+                                       placeholder="Enter product name"
+                                       value="{{product.name}}" 
+                                       required>
+                            </div>
+
+                            <!-- Category -->
+                            <div class="mb-3">
+                                <label for="category" class="form-label fw-semibold">Category</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="category"
+                                       name="category"
+                                       value="{{product.category}}" 
+                                       required>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="mb-3">
+                                <label for="price" class="form-label fw-semibold">Price (₹)</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="productPrice"
+                                       name="price"
+                                       value="{{product.price}}" 
+                                       required>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-3">
+                                <label for="description" class="form-label fw-semibold">Description</label>
+                                <textarea class="form-control"
+                                          id="description"
+                                          name="description"
+                                          rows="3"
+                                          required>{{product.description}}</textarea>
+                            </div>
+
+                            <!-- Image -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Current Image</label>
+                                <div>
+                                    <img src="/product-images/{{product._id}}.jpg"
+                                         id="imageView"
+                                         class="border rounded mb-2"
+                                         style="width: 120px; height: auto;">
+                                </div>
+                                <label class="form-label fw-semibold">Change Image</label>
+                                <input class="form-control"
+                                       type="file"
+                                       id="image"
+                                       name="image"
+                                       accept="image/*"
+                                       onchange="viewImage(event)">
+                            </div>
+
+                            <!-- Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    Save Changes
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
             </div>
-    
+        </div>
 
-            <div class="mb-3">
-                <label for="category" class="form-label">Category</label>
-                <input type="text" class="form-control" id="category" name="category" placeholder="Enter category"
-                   value="{{product.category}}" required>
-            </div>
-
-            <div class="mb-3">
-                <label for="price" class="form-label">Price</label>
-                <input type="number" class="form-control" id="productPrice" name="price" placeholder="Enter price"
-                value="{{product.price}}"required>
-
-            </div>
-
-            <div class="mb-3">
-                <label for="description" class="form-label">Description</label>
-                <input class="form-control" id="description" name="description"  rows="3"
-                    placeholder="Enter product description"
-                     value="{{product.description}}" required></input>
-            </div>
-
-            <div class="mb-3">
-                <label for="image" class="form-label">Product Image</label>
-                <img src="/product-images/{{product._id}}.jpg" alt="" style="width: 100px; height:auto" id="imageView" class="p-2">
-                <input class="form-control" type="file" id="image" name="image" accept="image/*" onchange="viewImage(event)" required>
-            </div>
-
-            <button type="submit" class="btn btn-success">Add Product</button>
-        </form>
     </div>
 </section>
 
 <script>
     function viewImage(event){
-        document.getElementById('imageView').src = URL.createObjectURL(event.target.files[0])
+        document.getElementById('imageView').src = URL.createObjectURL(event.target.files[0]);
     }
 </script>

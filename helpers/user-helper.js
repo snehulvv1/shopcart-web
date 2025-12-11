@@ -2,6 +2,12 @@ const db = require('../config/connection')
 const collection = require('../config/collection')
 const bcrypt = require('bcrypt')
 const objectId = require('mongodb').ObjectId
+const Razorpay = require('razorpay')
+
+var instance = new Razorpay({
+    key_id: 'rzp_test_RobBska9vZTYDq',
+    key_secret: 'HyDrPB6TUwiM6suBAXO33DrG',
+});
 module.exports = {
     doSignup: (userData) => {
         return new Promise(async (resolve, reject) => {
@@ -205,7 +211,7 @@ module.exports = {
                             $sum: {
                                 $multiply: [
                                     '$quantity',
-                                    { $toInt: '$product.price' }   
+                                    { $toInt: '$product.price' }
                                 ]
                             }
                         }
@@ -213,7 +219,135 @@ module.exports = {
                 }
             ]).toArray()
 
-            resolve( total[0].totel)
+            resolve(total.length ? total[0].totel : 0)
+        })
+    },
+    getcartProList: (userId) => {
+        return new Promise(async (resolve, reject) => {
+            let cart = await db.get().collection(collection.CART_COLLECTION).findOne({ user: new objectId(userId) })
+            if (cart && cart.products) {
+                resolve(cart.products)
+            } else {
+                resolve([])
+            }
+        })
+    },
+
+    orderPlace: (order, products, total) => {
+        return new Promise((resolve, reject) => {
+            let status = order.payment === 'COD' ? 'placed' : 'pending'
+            let orderObj = {
+                deliveryDetails: {
+                    address: order.address,
+                    mobile: order.mobile,
+                    pincode: order.pincode,
+
+                },
+                user: new objectId(order.userId),
+                payment: order.payment,
+                products: products,
+                totalAmount: total,
+                date: new Date(),
+                status: status
+            }
+            db.get().collection(collection.ORDER_COLLECTION).insertOne(orderObj)
+                .then((response) => {
+                    db.get().collection(collection.CART_COLLECTION).deleteOne({ user: new objectId(order.userId) })
+                    resolve(response.insertedId)
+                })
+
+        })
+    },
+    getUserOrders: (userId) => {
+        return new Promise(async (resolve, reject) => {
+            let orders = await db.get().collection(collection.ORDER_COLLECTION)
+                .find({ user: new objectId(userId) }).toArray()
+            console.log('userhelpers', orders)
+            resolve(orders)
+
+        })
+
+    },
+    getOrderProducts: (orderId) => {
+        return new Promise(async (resolve, reject) => {
+
+            let orderItems = await db.get().collection(collection.ORDER_COLLECTION).aggregate([
+                {
+                    $match: { _id: new objectId(orderId) }
+                },
+                {
+                    $unwind: '$products'
+                },
+                {
+                    $project: {
+                        item: '$products.item',
+                        quantity: '$products.quantity'
+                    }
+                },
+                {
+                    $lookup: {
+                        from: collection.PRODUCT_COLLECTION,
+                        localField: 'item',
+                        foreignField: '_id',
+                        as: 'product'
+                    }
+                },
+                {
+                    $project: {
+                        item: 1,
+                        quantity: 1,
+                        product: { $arrayElemAt: ['$product', 0] }
+                    }
+                }
+
+
+            ]).toArray()
+            resolve(orderItems)
+        })
+    },
+    generateRazorpay: (orderId, totalAmount) => {
+        return new Promise((resolve, reject) => {
+
+            let options = {
+                amount: totalAmount * 100,
+                currency: "INR",
+                receipt: "" + orderId
+            };
+
+            instance.orders.create(options, (err, order) => {
+                if (err) {
+                    console.log("Razorpay Order Error:", err);
+                    reject(err);
+                } else {
+                    console.log("Razorpay Order Created:", order);
+                    resolve(order);
+                }
+            });
+        });
+    },
+    verifyPayment: (details) => {
+        return new Promise((resolve, reject) => {
+            const crypto = require("crypto");
+            let  hmac = crypto.createHmac('sha256', 'HyDrPB6TUwiM6suBAXO33DrG');
+            hmac.update(details['payment[razorpay_order_id]'] + "|" + details['payment[razorpay_payment_id]']);
+            hmac = hmac.digest('hex');
+            if(hmac==details['payment[razorpay_signature]']){
+                resolve()
+            }else{
+                reject()
+            }
+
+        })
+    },
+    changePaymentStatus:(orderId)=>{
+        return new Promise((resolve,reject)=>{
+            db.get().collection(collection.ORDER_COLLECTION)
+            .updateOne({_id:new objectId(orderId)},
+            {$set:{status:'Placed'}}
+        ).then(()=>{
+            resolve()
+        })
+
         })
     }
 

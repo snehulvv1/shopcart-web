@@ -13,7 +13,7 @@ let verifyUser = (req, res, next) => {
 /* GET home page. */
 router.get('/', async function (req, res, next) {
   let user = req.session.user
- 
+
   let cartItemsCount = null
   if (req.session.user) {
     cartItemsCount = await userhelpers.getCartItemsCount(req.session.user._id)
@@ -40,8 +40,8 @@ router.get('/signup', (req, res) => {
 router.post('/signup', (req, res) => {
   userhelpers.doSignup(req.body).then((response) => {
     req.session.loggedin = true
-     req.session.user = req.body 
-     res.redirect('/')
+    req.session.user = req.body
+    res.redirect('/')
   })
 
 
@@ -65,10 +65,11 @@ router.get('/logout', (req, res) => {
 })
 router.get('/cart', verifyUser, async (req, res) => {
   let cart = await userhelpers.getCartProducts(req.session.user._id)
+  let totalAmount = await userhelpers.getTotalAmount(req.session.user._id)
   console.log(cart)
   let product = cart
 
-  res.render('User/cart', { product, user: req.session.user })
+  res.render('User/cart', { product, user: req.session.user, totalAmount })
 })
 router.get('/add-to-cart/:id', verifyUser, (req, res) => {
   console.log("api call")
@@ -78,22 +79,70 @@ router.get('/add-to-cart/:id', verifyUser, (req, res) => {
   })
 })
 
-router.post('/change-product-quantity',(req,res,next)=>{
-  userhelpers.changeProductQuantity(req.body).then((response)=>{
+router.post('/change-product-quantity', (req, res, next) => {
+  userhelpers.changeProductQuantity(req.body).then((response) => {
     res.json(response)
-    
+
   })
 })
 
-router.post('/removecartproduct',(req,res,next)=>{
-  userhelpers.removeCartProduct(req.body).then(()=>{
-    res.json({removeproduct:true})
+router.post('/removecartproduct', (req, res, next) => {
+  userhelpers.removeCartProduct(req.body).then(() => {
+    res.json({ removeproduct: true })
   })
 })
 
-router.get('/place-order',verifyUser, async(req,res)=>{
+router.get('/place-order', verifyUser, async (req, res) => {
   let total = await userhelpers.getTotalAmount(req.session.user._id)
-  
-  res.render('User/prodorder',{user: req.session.user,total})
+
+  res.render('User/prodorder', { user: req.session.user, total })
 })
+router.post('/place-orderform', async (req, res) => {
+  let products = await userhelpers.getcartProList(req.body.userId)
+  let total = await userhelpers.getTotalAmount(req.body.userId)
+  userhelpers.orderPlace(req.body, products, total).then((orderId) => {
+    if (req.body.payment === 'COD') {
+      res.json({ codSuccess: true })
+    }else{
+      userhelpers.generateRazorpay(orderId,total).then((response)=>{
+        console.log(req.body)
+        res.json(response)
+
+      })
+    }
+
+
+  })
+
+})
+router.get('/codorder', (req, res) => {
+  res.render('User/codorder', { user: req.session.user })
+})
+router.get('/orders', verifyUser, async (req, res) => {
+  let orders = await userhelpers.getUserOrders(req.session.user._id)
+  
+  res.render('User/orders', { user: req.session.user, orders })
+})
+router.get('/view-order-products/:id', async (req, res) => {
+  let products = await userhelpers.getOrderProducts(req.params.id)
+  res.render('User/view-order-products', { user: req.session.user, products })
+})
+
+router.post('/verify-payment',(req,res)=>{
+  console.log(req.body)
+  userhelpers.verifyPayment(req.body).then(()=>{
+    userhelpers.changePaymentStatus(req.body['order[receipt]']).then((response)=>{
+      res.json({status:true})
+
+
+    }).catch((err)=>{
+      res.json({status:false})
+    })
+
+    
+
+
+  })
+})
+
 module.exports = router;
