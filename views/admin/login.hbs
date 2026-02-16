@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="col-md-4">
+
+        <div class="card shadow-lg border-0 p-4">
+            <p class="text-center text-muted mb-4">Login to continue</p>
+
+            <form action="/admin/login" method="post">
+
+                {{#if loginErr}}
+                <div class="alert alert-danger py-2">
+                    Invalid email or password
+                </div>
+                {{/if}}
+
+                <!-- EMAIL -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input 
+                        type="email" 
+                        class="form-control form-control-lg" 
+                        name="email" 
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input 
+                        type="password" 
+                        class="form-control form-control-lg"  
+                        name="password" 
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <!-- BUTTON -->
+                <button 
+                    type="submit" 
+                    class="btn btn-primary btn-lg w-100 mt-3 shadow-sm">
+                    Login
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+</div>

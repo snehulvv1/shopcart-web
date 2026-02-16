@@ -4,7 +4,7 @@ var producthelper = require('../helpers/product-helper');
 var userhelpers = require('../helpers/user-helper');
 const collection = require('../config/collection');
 let verifyUser = (req, res, next) => {
-  if (req.session.loggedin) {
+  if (req.session.user && req.session.user.loggedin) {
     next()
   } else {
     res.redirect('/login')
@@ -26,12 +26,12 @@ router.get('/', async function (req, res, next) {
   });
 });
 router.get('/login', (req, res) => {
-  if (req.session.loggedin) {
+  if (req.session.user && req.session.user.loggedin) {
     res.redirect('/')
 
   } else {
-    res.render('User/login', { loginErr: req.session.loginErr, user: req.session.user })
-    req.session.loginErr = false
+    res.render('User/login', { loginErr: req.session.userLoginErr, user: req.session.user })
+    req.session.userLoginErr = false
   }
 })
 router.get('/signup', (req, res) => {
@@ -39,8 +39,9 @@ router.get('/signup', (req, res) => {
 })
 router.post('/signup', (req, res) => {
   userhelpers.doSignup(req.body).then((response) => {
-    req.session.loggedin = true
+   
     req.session.user = req.body
+     req.session.user.loggedin = true
     res.redirect('/')
   })
 
@@ -49,17 +50,18 @@ router.post('/signup', (req, res) => {
 router.post('/login', (req, res) => {
   userhelpers.doLogin(req.body).then((response) => {
     if (response.status) {
-      req.session.loggedin = true
+      
       req.session.user = response.user
+      req.session.user.loggedin = true
       res.redirect('/')
     } else {
-      req.session.loginErr = true
+      req.session.userLoginErr = true
       res.redirect('/login')
     }
   })
 })
 router.get('/logout', (req, res) => {
-  req.session.destroy()
+  req.session.user = null
   res.redirect('/login')
 
 })

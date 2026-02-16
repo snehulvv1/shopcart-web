@@ -15,7 +15,7 @@
 
         <!-- Products Table -->
         <div class="table-responsive shadow-sm rounded">
-            <table class="table table-striped table-hover align-middle">
+            <table class="table table-striped table-hover align-middle" id="productstable"> 
                 
                 <thead class="table-dark">
                     <tr>
@@ -73,3 +73,8 @@
 
     </div>
 </section>
+<script>
+    $(document).ready( function () {
+    $('#productstable').DataTable();
+} );
+</script>

@@ -1,9 +1,17 @@
 var express = require('express');
 var router = express.Router();
+var adminHelper = require('../helpers/admin-helper')
 var producthelper = require('../helpers/product-helper');
+let verifyAdmin = (req, res, next) => {
+  if (req.session.admin && req.session.admin.loggedIn) {
+    next()
+  } else {
+    res.redirect('/admin/login')
+  }
+}
 
-// View all products
-router.get('/', function (req, res, next) {
+
+router.get('/',verifyAdmin, function (req, res, next) {
   producthelper.getallProducts().then((products) => {
     res.render('admin/view-products', { admin: true, products });
   });
@@ -54,4 +62,41 @@ router.post('/edit-products/:id',(req,res)=>{
   })
 
 })
+router.get('/products',(req,res)=>{
+  producthelper.getallProducts().then((products)=>{
+    res.render('admin/products',{admin:true,products})
+  })
+  
+})
+router.get('/orders',(req,res)=>{
+  producthelper.getAllOrders()
+})
+router.get('/login', (req, res) => {
+  if (req.session.admin && req.session.admin.loggedIn) {
+    res.redirect('/admin')
+  } else {
+    res.render('admin/login', { loginErr: req.session.adminLoginErr })
+    req.session.adminLoginErr = false
+  }
+})
+router.post('/login', (req, res) => {
+  adminHelper.doAdminLogin(req.body).then((response) => {
+    if (response.status) {
+      req.session.admin = response.admin
+      req.session.admin.loggedIn = true
+      res.redirect('/admin')
+    } else {
+      req.session.adminLoginErr = true
+      res.redirect('/admin/login')
+    }
+  })
+})
+router.get('/logout', (req, res) => {
+  req.session.admin = null
+  res.redirect('/admin/login')
+})
+router.get('/orders',(req,res)=>{
+  
+})
+
 module.exports = router;
